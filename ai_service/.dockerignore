@@ -1,0 +1,7 @@
+*
+!Dockerfile
+!requirements.txt
+!main.py
+!engine.py
+!bedrock_agent.py
+!catalog.json

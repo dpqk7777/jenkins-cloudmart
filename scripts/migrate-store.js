@@ -1,0 +1,10 @@
+import { readFileSync } from 'node:fs';
+import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
+import { DynamoDBDocumentClient, PutCommand } from '@aws-sdk/lib-dynamodb';
+const file=process.argv[2];
+if(!file)throw Error('Usage: node scripts/migrate-store.js store.json');
+const state=JSON.parse(readFileSync(file,'utf8'));
+if(!Array.isArray(state.products)||!Array.isArray(state.orders))throw Error('Invalid store.json');
+const db=DynamoDBDocumentClient.from(new DynamoDBClient({region:'ap-northeast-2'}));
+await db.send(new PutCommand({TableName:'cloudmart-store',Item:{storeId:'main',revision:0,state},ConditionExpression:'attribute_not_exists(storeId)'}));
+console.log(`Imported ${state.products.length} products, ${state.orders.length} orders`);
